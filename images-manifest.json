@@ -1,0 +1,87 @@
+{
+  "version": "v2026.04",
+  "k8s_version": "v1.28.0",
+  "kubesphere_version": "v3.4.1",
+  "kubeedge_version": "v1.13.0",
+  "calico_version": "v3.28.5",
+  
+  "images": {
+    "k8s": [
+      {"src": "registry.k8s.io/kube-apiserver:v1.28.0", "mirror": "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.28.0"},
+      {"src": "registry.k8s.io/kube-controller-manager:v1.28.0", "mirror": "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-controller-manager:v1.28.0"},
+      {"src": "registry.k8s.io/kube-proxy:v1.28.0", "mirror": "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-proxy:v1.28.0"},
+      {"src": "registry.k8s.io/kube-scheduler:v1.28.0", "mirror": "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-scheduler:v1.28.0"},
+      {"src": "registry.k8s.io/coredns/coredns:v1.10.1", "mirror": "registry.cn-hangzhou.aliyuncs.com/google_containers/coredns:v1.10.1"},
+      {"src": "registry.k8s.io/pause:3.9", "mirror": "registry.cn-hangzhou.aliyuncs.com/google_containers/pause:3.9"}
+    ],
+    "calico": [
+      {"src": "docker.io/calico/cni:v3.28.5", "mirror": "docker.m.daocloud.io/calico/cni:v3.28.5"},
+      {"src": "docker.io/calico/kube-controllers:v3.28.5", "mirror": "docker.m.daocloud.io/calico/kube-controllers:v3.28.5"},
+      {"src": "docker.io/calico/node:v3.28.5", "mirror": "docker.m.daocloud.io/calico/node:v3.28.5"}
+    ],
+    "kubesphere": [
+      {"src": "docker.io/kubesphere/ks-apiserver:v3.4.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/ks-apiserver:v3.4.1"},
+      {"src": "docker.io/kubesphere/ks-console:v3.4.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/ks-console:v3.4.1"},
+      {"src": "docker.io/kubesphere/ks-controller-manager:v3.4.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/ks-controller-manager:v3.4.1"},
+      {"src": "docker.io/kubesphere/ks-installer:v3.4.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/ks-installer:v3.4.1"},
+      {"src": "docker.io/kubesphere/kubectl:latest", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/kubectl:v1.22.0"}
+    ],
+    "kubeedge": [
+      {"src": "kubeedge/cloudcore:v1.13.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/cloudcore:v1.13.0"},
+      {"src": "kubeedge/edgeservice:v0.3.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/edgeservice:v0.3.0"},
+      {"src": "kubeedge/iptables-manager:v1.13.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/iptables-manager:v1.13.0"}
+    ],
+    "monitoring": [
+      {"src": "prom/prometheus:v2.39.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/prometheus:v2.39.1"},
+      {"src": "prometheus-operator/prometheus-operator:v0.55.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/prometheus-operator:v0.55.1"},
+      {"src": "prometheus-operator/prometheus-config-reloader:v0.55.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/prometheus-config-reloader:v0.55.1"},
+      {"src": "prom/alertmanager:v0.23.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/alertmanager:v0.23.0"},
+      {"src": "prom/node-exporter:v1.3.1", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/node-exporter:v1.3.1"},
+      {"src": "kube-state-metrics/kube-state-metrics:v2.6.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/kube-state-metrics:v2.6.0"},
+      {"src": "brancz/kube-rbac-proxy:v0.11.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/kube-rbac-proxy:v0.11.0"},
+      {"src": "kubesphere/notification-manager:v2.3.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/notification-manager:v2.3.0"},
+      {"src": "kubesphere/notification-manager-operator:v2.3.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/notification-manager-operator:v2.3.0"},
+      {"src": "kubesphere/notification-tenant-sidecar:v3.2.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/notification-tenant-sidecar:v3.2.0"}
+    ],
+    "other": [
+      {"src": "k8s-gcr-gse/defaultbackend-amd64:1.4", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/defaultbackend-amd64:1.4"},
+      {"src": "k8s-gcr-gse/snapshot-controller:v4.0.0", "mirror": "registry.cn-beijing.aliyuncs.com/kubesphereio/snapshot-controller:v4.0.0"}
+    ]
+  },
+  
+  "post_install_fixes": {
+    "ipv6_disable": {
+      "description": "Disable IPv6 to prevent etcd/alertmanager binding issues",
+      "commands": [
+        "sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1",
+        "sudo sysctl -w net.ipv6.conf.lo.disable_ipv6=1",
+        "echo 'net.ipv6.conf.all.disable_ipv6=1' | sudo tee /etc/sysctl.d/99-kubernetes.conf",
+        "echo 'net.ipv6.conf.lo.disable_ipv6=1' | sudo tee -a /etc/sysctl.d/99-kubernetes.conf",
+        "sudo sysctl -p /etc/sysctl.d/99-kubernetes.conf"
+      ]
+    },
+    "ks_console_api_fix": {
+      "description": "Fix ks-console to use external API server URL",
+      "commands": [
+        "kubectl get configmap kubesphere-config -n kubesphere-system -o yaml > /tmp/kubesphere-config-backup.yaml",
+        "kubectl get configmap kubesphere-config -n kubesphere-system -o yaml | sed 's|url: http://ks-apiserver|url: http://<MASTER_IP>:30869|g' | kubectl apply -f -",
+        "kubectl rollout restart deployment ks-console -n kubesphere-system"
+      ],
+      "note": "Replace <MASTER_IP> with actual master node IP"
+    },
+    "kubeedge_port_fix": {
+      "description": "Fix KubeEdge tunnelNodePort conflict (30003)",
+      "commands": [
+        "kubectl patch clusterconfiguration ks-installer -n kubesphere-system --type merge -p '{\"spec\":{\"kubeedge\":{\"cloudHub\":{\"tunnelNodePort\":30004}}}}'"
+      ]
+    },
+    "prometheus_pv_create": {
+      "description": "Create local PV for Prometheus storage",
+      "commands": [
+        "sudo mkdir -p /datas/local-storage/prometheus-0",
+        "kubectl apply -f - <<EOF\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: prometheus-pv-0\nspec:\n  capacity:\n    storage: 20Gi\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: local-storage\n  local:\n    path: /datas/local-storage/prometheus-0\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - <NODE_NAME>\nEOF"
+      ],
+      "note": "Replace <NODE_NAME> and create PVs for each prometheus replica"
+    }
+  }
+}
